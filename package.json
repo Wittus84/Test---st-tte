@@ -9,7 +9,7 @@
     "seed": "tsx server/seed-cli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run && TEST_DB=memory vitest run tests/api.test.ts && vitest run --mode demo",
-    "build:demo": "vite build --mode demo",
+    "build:demo": "vite build --mode demo && cp dist/demo/index.html dist/demo/404.html",
     "test:demo": "vitest run --mode demo"
   },
   "dependencies": {

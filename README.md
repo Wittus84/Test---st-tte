@@ -92,7 +92,8 @@ når siden genindlæses.
   adgangsbeskyttelse. Læg aldrig rigtige oplysninger i demoen.
 - Demoen har ingen kodeordshashing: alle aktive brugere logger ind med demo-kodeordet, og man kan ikke
   skifte kodeord.
-- Hosting kræver kun statiske filer. Alle stier skal falde tilbage til `index.html`, så direkte links virker.
+- Hosting kræver kun statiske filer. Buildet lægger en kopi af `index.html` som `404.html`, så direkte links
+  virker på værter, der viser `404.html` for ukendte stier.
 - `npm run test:demo` tester demoen. `npm test` kører alle tests.
 
 Serverversionen med `DEMO_RESET=true` findes stadig, men den kræver mere hukommelse, end Renders
