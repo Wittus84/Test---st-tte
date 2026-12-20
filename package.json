@@ -6,7 +6,7 @@
     "dev": "concurrently -k -n api,web -c green,blue \"tsx watch server/index.ts\" \"vite\"",
     "build": "vite build && esbuild server/index.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.js",
     "start": "NODE_ENV=production node dist/server.js",
-    "seed": "tsx server/seed.ts",
+    "seed": "tsx server/seed-cli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   },

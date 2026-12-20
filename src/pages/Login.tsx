@@ -7,7 +7,7 @@ import { LanguageSwitch } from '../components/Layout';
 
 export function Login() {
   const { t } = useTranslation();
-  const { login, demoMode, signedOut } = useAuth();
+  const { login, showDemoLogins, signedOut } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<unknown>(null);
@@ -50,7 +50,7 @@ export function Login() {
             <input id="password" className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
           <button className="btn" type="submit" disabled={busy}>{t('auth.submit')}</button>
-          {demoMode && <p className="small muted">{t('auth.demoHint')}</p>}
+          {showDemoLogins && <p className="small muted">{t('auth.demoHint')}</p>}
         </form>
       </main>
     </div>

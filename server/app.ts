@@ -19,6 +19,8 @@ export interface AppOptions {
   /** Number of trusted reverse proxies; false trusts none. */
   trustProxy?: number | false;
   demoMode?: boolean;
+  /** Show the public demo logins on the login page. Only for local development. */
+  showDemoLogins?: boolean;
 }
 
 export function createApp(db: Db, opts: AppOptions) {
@@ -52,7 +54,7 @@ export function createApp(db: Db, opts: AppOptions) {
   api.use(requireCsrfHeader);
   api.use(loadSession(db));
   api.get('/health', (_req, res) => res.json({ ok: true }));
-  api.get('/config', (_req, res) => res.json({ demoMode: !!opts.demoMode }));
+  api.get('/config', (_req, res) => res.json({ demoMode: !!opts.demoMode, showDemoLogins: !!opts.showDemoLogins }));
   api.use(authRoutes(db, { secureCookies: opts.secureCookies }));
   // Everything below needs a signed-in staff member.
   api.use(requireUser);

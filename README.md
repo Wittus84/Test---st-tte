@@ -71,14 +71,19 @@ npm start
 | `PORT` | Port, standard `3001`. |
 | `TRUST_PROXY` | Antal reverse proxies foran appen, fx `1`. Ikke sat betyder, at ingen proxy betros, så klienter ikke kan forfalske deres IP. |
 | `STATIC_DIR` | Mappe med den byggede frontend, standard `dist/client`. |
-| `DEMO_MODE` | `true` viser demo-hint på login-siden. Er slået fra i produktion. |
-| `DEMO_PASSWORD` | Kodeord til testbrugerne, når `npm run seed` køres med `NODE_ENV=production`. |
+| `DEMO_MODE` | `true` viser banneret "kun opdigtede data". Test-logins vises kun lokalt. |
+| `DEMO_RESET` | `true` kører en demo med en database i hukommelsen: friske, opdigtede testdata ved hver start, og alt nulstilles ved genstart. Kræver `DEMO_PASSWORD` og må ikke kombineres med `DATABASE_URL`. |
+| `DEMO_PASSWORD` | Kodeord til testbrugerne ved `DEMO_RESET`, eller når `npm run seed` køres med `NODE_ENV=production`. Mindst 10 tegn med bogstaver og tal. |
 
 Testdata lægges kun ind automatisk uden for produktion. Vil du have testdata i en produktionsdatabase, fx til en demo:
 
 ```bash
 NODE_ENV=production DATABASE_URL=... DEMO_PASSWORD=... npm run seed
 ```
+
+## Demo på nettet
+
+Demoen kører på Render (Frankfurt) med `DEMO_RESET=true` og et eget `DEMO_PASSWORD`, som ikke står nogen steder i koden. Render bygger med `npm ci --include=dev && npm run build` og starter med `npm start`. Gratis-planen går i dvale efter et stykke tid uden besøg, og så nulstilles data.
 
 ## Sikkerhed
 

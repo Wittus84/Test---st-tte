@@ -2,7 +2,6 @@
  * Fictional test data. Every person, address and doctor here is made up.
  * Dates are relative to today, so the demo always has appointments "this week".
  */
-import { pathToFileURL } from 'node:url';
 import type { Db } from './db.ts';
 import { hashPassword } from './auth.ts';
 import { addDays, localDate, zonedInstant } from './time.ts';
@@ -149,18 +148,4 @@ export async function seedDemo(db: Db, opts: { onlyIfEmpty?: boolean; password?:
   if (opts.log) {
     console.log(`Testdata oprettet. Log ind som ${STAFF[0].email} (leder) eller ${STAFF[1].email} (medarbejder).`);
   }
-}
-
-// `npm run seed` — fills an empty database with fictional data.
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const { openDb } = await import('./db.ts');
-  const production = process.env.NODE_ENV === 'production';
-  const password = process.env.DEMO_PASSWORD;
-  if (production && !password) {
-    console.error('Sæt DEMO_PASSWORD for at oprette testbrugere i produktion.');
-    process.exit(1);
-  }
-  const db = await openDb({ url: process.env.DATABASE_URL, dataDir: process.env.PGLITE_DIR ?? '.data/pglite' });
-  await seedDemo(db, { onlyIfEmpty: true, password, log: true });
-  await db.close();
 }

@@ -6,6 +6,7 @@ interface AuthState {
   user: User | null;
   ready: boolean;
   demoMode: boolean;
+  showDemoLogins: boolean;
   signedOut: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -18,10 +19,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
+  const [showDemoLogins, setShowDemoLogins] = useState(false);
   const [signedOut, setSignedOut] = useState(false);
 
   useEffect(() => {
-    api<{ demoMode: boolean }>('/config').then((c) => setDemoMode(c.demoMode)).catch(() => {});
+    api<{ demoMode: boolean; showDemoLogins: boolean }>('/config').then((c) => { setDemoMode(c.demoMode); setShowDemoLogins(c.showDemoLogins); }).catch(() => {});
     api<{ user: User | null }>('/auth/me')
       .then((r) => setUser(r.user))
       .catch(() => setUser(null))
@@ -45,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, [qc]);
 
-  return <Ctx.Provider value={{ user, ready, demoMode, signedOut, login, logout }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, ready, demoMode, showDemoLogins, signedOut, login, logout }}>{children}</Ctx.Provider>;
 }
 
 export function useAuth() {

@@ -6,7 +6,7 @@ import { createApp } from '../server/app.ts';
 import { DEMO_DEFAULT_PASSWORD, seedDemo } from '../server/seed.ts';
 import { localDate } from '../server/time.ts';
 import { LoginLimiter } from '../server/auth.ts';
-import { parseTrustProxy } from '../server/config.ts';
+import { parseTrustProxy, startupConfig } from '../server/config.ts';
 
 let db: Db;
 let app: Express;
@@ -245,5 +245,38 @@ describe('security review fixes', () => {
     await new Promise((r) => setTimeout(r, 25));
     limiter.fail('e:last@x.dk');
     expect(limiter.size).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('hosted demo that resets on restart', () => {
+  const env = (e: Record<string, string>) => e as NodeJS.ProcessEnv;
+
+  it('refuses production without a database unless DEMO_RESET is on', () => {
+    expect(() => startupConfig(env({ NODE_ENV: 'production' }))).toThrow(/DATABASE_URL/);
+  });
+
+  it('needs a strong DEMO_PASSWORD for a reset demo', () => {
+    expect(() => startupConfig(env({ NODE_ENV: 'production', DEMO_RESET: 'true' }))).toThrow(/DEMO_PASSWORD/);
+    expect(() => startupConfig(env({ NODE_ENV: 'production', DEMO_RESET: 'true', DEMO_PASSWORD: 'kort1' }))).toThrow(/DEMO_PASSWORD/);
+  });
+
+  it('never runs a reset demo against a real database', () => {
+    expect(() => startupConfig(env({ NODE_ENV: 'production', DEMO_RESET: 'true', DEMO_PASSWORD: 'EnLangDemoKode2026', DATABASE_URL: 'postgres://x' }))).toThrow(/DATABASE_URL/);
+  });
+
+  it('runs a reset demo in memory with fresh data and hidden logins', () => {
+    const c = startupConfig(env({ NODE_ENV: 'production', DEMO_RESET: 'true', DEMO_PASSWORD: 'EnLangDemoKode2026' }));
+    expect(c).toMatchObject({ dataDir: undefined, url: undefined, seed: 'always', demoPassword: 'EnLangDemoKode2026', demoMode: true, showDemoLogins: false, secureCookies: true });
+  });
+
+  it('shows the test logins only in local development', () => {
+    expect(startupConfig(env({}))).toMatchObject({ dataDir: '.data/pglite', seed: 'if-empty', demoMode: true, showDemoLogins: true, secureCookies: false });
+  });
+
+  it('tells the front-end whether to show the test logins', async () => {
+    const hidden = createApp(db, { secureCookies: false, demoMode: true });
+    expect((await request(hidden).get('/api/config')).body).toEqual({ demoMode: true, showDemoLogins: false });
+    const shown = createApp(db, { secureCookies: false, demoMode: true, showDemoLogins: true });
+    expect((await request(shown).get('/api/config')).body.showDemoLogins).toBe(true);
   });
 });
