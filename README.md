@@ -88,6 +88,8 @@ NODE_ENV=production DATABASE_URL=... DEMO_PASSWORD=... npm run seed
 hukommelsen. Der sendes intet til en server, og hver besøgende får sine egne, friske testdata. Alt nulstilles,
 når siden genindlæses.
 
+Demoen ligger på <https://stoettespor-browserdemo.onrender.com> (statisk side på Render, bygget fra `main`).
+
 - Log ind med testbrugerne ovenfor. Kodeordet står i koden, så login er kun en del af demoen og ikke en
   adgangsbeskyttelse. Læg aldrig rigtige oplysninger i demoen.
 - Demoen har ingen kodeordshashing: alle aktive brugere logger ind med demo-kodeordet, og man kan ikke
