@@ -10,7 +10,7 @@ export function dashboardRoutes(db: Db) {
     const today = localDate();
     const from = zonedInstant(today, '00:00').toISOString();
     const to = zonedInstant(addDays(today, 1), '00:00').toISOString();
-    const [myAppointments, overdueGoals, recentNotes, counts, schedule] = await Promise.all([
+    const [myAppointments, overdueGoals, recentNotes, residentCount, appointmentCount, schedule] = await Promise.all([
       db.query(
         `select a.id, a.resident_id as "residentId", r.name as "residentName", r.address as "residentAddress",
                 a.starts_at as "startsAt", a.ends_at as "endsAt", a.type, a.note
@@ -32,17 +32,14 @@ export function dashboardRoutes(db: Db) {
            from notes n join residents r on r.id = n.resident_id join users u on u.id = n.author_id
           order by n.occurred_at desc limit 6`,
       ),
-      db.query<{ residents: number; appointmentsToday: number }>(
-        `select (select count(*)::int from residents where active) as residents,
-                (select count(*)::int from appointments where starts_at < $2 and ends_at > $1) as "appointmentsToday"`,
-        [from, to],
-      ),
+      db.query<{ n: number }>('select count(*)::int as n from residents where active'),
+      db.query<{ n: number }>('select count(*)::int as n from appointments where starts_at < $2 and ends_at > $1', [from, to]),
       medicationSchedule(db, today),
     ]);
     const missingMedication = schedule.filter((s) => s.due);
     res.json({
       today,
-      counts: { ...counts[0], overdueGoals: overdueGoals.length, missingMedication: missingMedication.length },
+      counts: { residents: residentCount[0].n, appointmentsToday: appointmentCount[0].n, overdueGoals: overdueGoals.length, missingMedication: missingMedication.length },
       myAppointments,
       overdueGoals,
       missingMedication,

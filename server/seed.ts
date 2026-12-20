@@ -49,11 +49,11 @@ const MEDS = [
   ['Cetirizin', '10 mg', '1 tablet', ['08:00', '20:00'], 'regular'],
 ] as const;
 
-export async function seedDemo(db: Db, opts: { onlyIfEmpty?: boolean; password?: string; log?: boolean } = {}) {
+export async function seedDemo(db: Db, opts: { onlyIfEmpty?: boolean; password?: string; passwordHash?: string; log?: boolean } = {}) {
   const [{ count }] = await db.query<{ count: number }>('select count(*)::int as count from users');
   if (opts.onlyIfEmpty && count > 0) return;
   const password = opts.password ?? DEMO_DEFAULT_PASSWORD;
-  const hash = await hashPassword(password);
+  const hash = opts.passwordHash ?? (await hashPassword(password));
   const today = localDate();
   const monday = addDays(today, -((new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7));
 

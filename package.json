@@ -8,7 +8,9 @@
     "start": "NODE_ENV=production node dist/server.js",
     "seed": "tsx server/seed-cli.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run && TEST_DB=memory vitest run tests/api.test.ts && vitest run --mode demo",
+    "build:demo": "vite build --mode demo",
+    "test:demo": "vitest run --mode demo"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
@@ -32,6 +34,7 @@
     "esbuild": "^0.28.2",
     "i18next": "^27.2.15",
     "lucide-react": "^1.94.0",
+    "pg-mem": "3.0.14",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.4",

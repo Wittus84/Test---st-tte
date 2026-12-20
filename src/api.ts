@@ -5,14 +5,29 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T = unknown>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+/** True in the browser-only demo build (`vite build --mode demo`), where no server exists. */
+export const IS_DEMO = import.meta.env.MODE === 'demo';
+
+let demoServer: Promise<import('./demo/server.ts').DemoServer> | undefined;
+
+async function send(path: string, init: { method?: string; body?: unknown }): Promise<{ ok: boolean; status: number; data: unknown }> {
+  if (IS_DEMO) {
+    demoServer ??= import('./demo/server.ts').then((m) => m.createDemoServer());
+    const res = await (await demoServer).fetch(path, init);
+    return { ok: res.status < 400, status: res.status, data: res.body };
+  }
   const res = await fetch(`/api${path}`, {
     method: init.method ?? 'GET',
     headers: { 'x-stoettespor': '1', ...(init.body !== undefined ? { 'content-type': 'application/json' } : {}) },
     body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
     credentials: 'same-origin',
   });
-  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) };
+}
+
+export async function api<T = unknown>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  const { ok, status, data } = await send(path, init);
+  const res = { ok, status };
   if (!res.ok) {
     if (res.status === 401 && path !== '/auth/login' && path !== '/auth/me') window.dispatchEvent(new Event('ss:signed-out'));
     throw new ApiError(res.status, (data as { error?: string }).error ?? 'server_error');

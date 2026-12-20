@@ -2,7 +2,7 @@ import { NavLink, Outlet, useLocation, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, HeartHandshake, LayoutDashboard, LogOut, Pill, Target, TriangleAlert, Users, UserCog, UserRound } from 'lucide-react';
-import { api, type Dashboard } from '../api';
+import { IS_DEMO, api, type Dashboard } from '../api';
 import { useAuth, useMe } from '../auth';
 import { setLanguage, type Lang } from '../i18n';
 import { Avatar } from './ui';
@@ -72,7 +72,7 @@ export function Layout() {
           </div>
         </header>
         {demoMode && (
-          <div className="test-banner" role="note"><TriangleAlert size={16} aria-hidden="true" />{t('app.testBanner')}</div>
+          <div className="test-banner" role="note"><TriangleAlert size={16} aria-hidden="true" />{t(IS_DEMO ? 'app.demoBanner' : 'app.testBanner')}</div>
         )}
         <main id="main" className="content">
           <Outlet />

@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import type { Express } from 'express';
 import { openDb, type Db } from '../server/db.ts';
+import { openMemoryDb } from '../server/db-memory.ts';
 import { createApp } from '../server/app.ts';
 import { DEMO_DEFAULT_PASSWORD, seedDemo } from '../server/seed.ts';
 import { localDate } from '../server/time.ts';
@@ -20,7 +21,8 @@ async function login(email: string, password = DEMO_DEFAULT_PASSWORD) {
 }
 
 beforeAll(async () => {
-  db = await openDb(); // in-memory PGlite
+  // TEST_DB=memory runs the same tests on pg-mem, the database the browser demo uses.
+  db = process.env.TEST_DB === 'memory' ? await openMemoryDb() : await openDb(); // in-memory PGlite
   await seedDemo(db);
   app = createApp(db, { secureCookies: false });
 });

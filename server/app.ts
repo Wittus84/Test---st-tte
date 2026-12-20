@@ -5,8 +5,9 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type { Db } from './db.ts';
 import { loadSession, requireCsrfHeader, requireUser } from './auth.ts';
-import { HttpError } from './http.ts';
+import { errorResponse } from './errors.ts';
 import { authRoutes } from './routes/auth.ts';
+import { staffRoutes } from './routes/staff.ts';
 import { residentRoutes } from './routes/residents.ts';
 import { planRoutes } from './routes/plans.ts';
 import { medicationRoutes } from './routes/medication.ts';
@@ -58,6 +59,7 @@ export function createApp(db: Db, opts: AppOptions) {
   api.use(authRoutes(db, { secureCookies: opts.secureCookies }));
   // Everything below needs a signed-in staff member.
   api.use(requireUser);
+  api.use(staffRoutes(db));
   api.use(residentRoutes(db));
   api.use(planRoutes(db));
   api.use(medicationRoutes(db));
@@ -73,13 +75,8 @@ export function createApp(db: Db, opts: AppOptions) {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    if (err instanceof HttpError) return res.status(err.status).json({ error: err.code, details: err.details });
-    if ((err as { type?: string }).type === 'entity.parse.failed') return res.status(400).json({ error: 'invalid_json' });
-    const code = (err as { code?: string }).code;
-    if (code === '23503') return res.status(400).json({ error: 'invalid_reference' });
-    if (code === '23514' || code === '22P02' || code === '22007' || code === '22008') return res.status(400).json({ error: 'invalid_input' });
-    console.error(err);
-    res.status(500).json({ error: 'server_error' });
+    const { status, body } = errorResponse(err);
+    res.status(status).json(body);
   });
 
   return app;

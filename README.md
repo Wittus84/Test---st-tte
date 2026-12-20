@@ -81,9 +81,22 @@ Testdata lægges kun ind automatisk uden for produktion. Vil du have testdata i 
 NODE_ENV=production DATABASE_URL=... DEMO_PASSWORD=... npm run seed
 ```
 
-## Demo på nettet
+## Demo i browseren
 
-Demoen kører på Render (Frankfurt) med `DEMO_RESET=true` og et eget `DEMO_PASSWORD`, som ikke står nogen steder i koden. Render bygger med `npm ci --include=dev && npm run build` og starter med `npm start`. Gratis-planen går i dvale efter et stykke tid uden besøg, og så nulstilles data.
+`npm run build:demo` bygger en demo, der kører helt i browseren, i `dist/demo`. De rigtige ruter fra
+`server/routes` kører i siden oven på [pg-mem](https://github.com/oguimbal/pg-mem), en PostgreSQL-emulator i
+hukommelsen. Der sendes intet til en server, og hver besøgende får sine egne, friske testdata. Alt nulstilles,
+når siden genindlæses.
+
+- Log ind med testbrugerne ovenfor. Kodeordet står i koden, så login er kun en del af demoen og ikke en
+  adgangsbeskyttelse. Læg aldrig rigtige oplysninger i demoen.
+- Demoen har ingen kodeordshashing: alle aktive brugere logger ind med demo-kodeordet, og man kan ikke
+  skifte kodeord.
+- Hosting kræver kun statiske filer. Alle stier skal falde tilbage til `index.html`, så direkte links virker.
+- `npm run test:demo` tester demoen. `npm test` kører alle tests.
+
+Serverversionen med `DEMO_RESET=true` findes stadig, men den kræver mere hukommelse, end Renders
+gratis-plan giver.
 
 ## Sikkerhed
 

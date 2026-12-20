@@ -9,7 +9,7 @@ const GOAL_COLS = `g.id, g.resident_id as "residentId", r.name as "residentName"
   g.title, g.description, g.responsible_id as "responsibleId", u.name as "responsibleName",
   g.start_date as "startDate", g.follow_up_date as "followUpDate", g.status,
   (g.follow_up_date < $1::date and g.status in ('not_started','in_progress')) as overdue,
-  (select count(*)::int from goal_notes gn where gn.goal_id = g.id) as "noteCount",
+  coalesce(gn.n, 0) as "noteCount",
   g.updated_at as "updatedAt"`;
 
 const APPT_COLS = `a.id, a.resident_id as "residentId", r.name as "residentName", r.address as "residentAddress",
@@ -29,6 +29,7 @@ export function planRoutes(db: Db) {
     }), req.query);
     const rows = await db.query(
       `select ${GOAL_COLS} from goals g join residents r on r.id = g.resident_id left join users u on u.id = g.responsible_id
+          left join (select goal_id, count(*)::int as n from goal_notes group by goal_id) gn on gn.goal_id = g.id
         where ($2::uuid is null or g.resident_id = $2)
           and ($3::text is null
                or ($3 = 'overdue' and g.follow_up_date < $1::date and g.status in ('not_started','in_progress'))

@@ -3,7 +3,8 @@
     "name": "StøtteSpor",
     "tagline": "Records and planning",
     "testBanner": "Test environment – fictional data only. Do not enter information about real people.",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "demoBanner": "Demo – runs only in your browser with fictional data. Everything resets when the page reloads."
   },
   "nav": {
     "dashboard": "Overview",
@@ -284,6 +285,7 @@
     "resident_not_found": "Resident not found.",
     "date_out_of_range": "Medication can only be recorded for today or yesterday.",
     "csrf": "Please reload the page.",
-    "unauthenticated": "Please sign in again."
+    "unauthenticated": "Please sign in again.",
+    "not_in_demo": "This is not available in the demo."
   }
 }

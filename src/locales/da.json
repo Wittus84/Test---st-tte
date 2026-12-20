@@ -3,7 +3,8 @@
     "name": "StøtteSpor",
     "tagline": "Journal og planlægning",
     "testBanner": "Testmiljø – kun opdigtede data. Indtast ikke oplysninger om rigtige borgere.",
-    "skip": "Gå til indhold"
+    "skip": "Gå til indhold",
+    "demoBanner": "Demo – kører kun i din browser med opdigtede data. Alt nulstilles, når siden genindlæses."
   },
   "nav": {
     "dashboard": "Overblik",
@@ -284,6 +285,7 @@
     "resident_not_found": "Borgeren findes ikke.",
     "date_out_of_range": "Medicin kan kun registreres for i dag eller i går.",
     "csrf": "Siden skal genindlæses.",
-    "unauthenticated": "Log ind igen."
+    "unauthenticated": "Log ind igen.",
+    "not_in_demo": "Det kan ikke lade sig gøre i demoen."
   }
 }
